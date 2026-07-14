@@ -32,7 +32,6 @@ const fragmentShader = `
   
   uniform sampler2D uTexture;
   uniform float uTime;
-  uniform vec2 uMouse;
   uniform float uRevealRadius;
   uniform float uRevealSoftness;
   uniform float uPixelSize;
@@ -43,6 +42,9 @@ const fragmentShader = `
   uniform float uWaveAmplitude;
   uniform float uMouseRadius;
   uniform vec2 uUvScale;
+  
+  uniform vec2 uMouseHistory[10];
+  uniform float uMouseAge[10];
   
   varying vec2 vUv;
   
@@ -79,20 +81,37 @@ const fragmentShader = `
     distortedUv.x += wave1;
     distortedUv.y += wave2;
     
-    // Mouse interaction (Ripple)
-    if (uMouseActive > 0.01) {
-        vec2 mousePos = uMouse;
-        float dist = distance(uv, mousePos);
-        float mouseInfluence = smoothstep(uMouseRadius, 0.0, dist);
+    // Mouse interaction (Ripple Trail)
+    float rippleX = 0.0;
+    float rippleY = 0.0;
+    float revealAmount = 0.0;
+    
+    for (int i = 0; i < 10; i++) {
+        vec2 mPos = uMouseHistory[i];
+        float mAge = uMouseAge[i];
         
-        float rippleFreq = uWaveFrequency * 5.0;
-        float rippleSpeed = uWaveSpeed * 1.0;
-        float rippleStrength = uWaveAmplitude * 0.05;
-        
-        float ripple = sin(dist * rippleFreq - time * rippleSpeed) * rippleStrength * mouseInfluence * uMouseActive;
-        distortedUv.x += ripple;
-        distortedUv.y += ripple;
+        if (mAge > 0.01) {
+            // Ripple contribution
+            float dist = distance(uv, mPos);
+            float mouseInfluence = smoothstep(uMouseRadius, 0.0, dist);
+            float rippleFreq = uWaveFrequency * 5.0;
+            float rippleSpeed = uWaveSpeed * 1.0;
+            float rippleStrength = uWaveAmplitude * 0.05;
+            
+            float ripple = sin(dist * rippleFreq - time * rippleSpeed) * rippleStrength * mouseInfluence * mAge;
+            rippleX += ripple;
+            rippleY += ripple;
+            
+            // Flashlight reveal contribution
+            float innerRadius = uRevealRadius * (1.0 - uRevealSoftness);
+            float outerRadius = uRevealRadius;
+            float rev = 1.0 - smoothstep(innerRadius, outerRadius, dist);
+            revealAmount = max(revealAmount, rev * mAge);
+        }
     }
+    
+    distortedUv.x += rippleX * uMouseActive;
+    distortedUv.y += rippleY * uMouseActive;
     
     // Sampling and Color Logic
     vec4 color = texture2D(uTexture, distortedUv);
@@ -116,11 +135,7 @@ const fragmentShader = `
     }
     vec3 bwColor = vec3(quantized);
     
-    // Reveal Flashlight
-    float revealDist = distance(uv, uMouse);
-    float innerRadius = uRevealRadius * (1.0 - uRevealSoftness);
-    float outerRadius = uRevealRadius;
-    float revealAmount = 1.0 - smoothstep(innerRadius, outerRadius, revealDist);
+    // Apply reveal active state
     revealAmount *= uMouseActive;
     
     vec3 finalColor = mix(bwColor, color.rgb, revealAmount);
@@ -160,11 +175,18 @@ function ImagePlane({
   const mouseActiveRef = useRef(0);
   const hasEnteredRef = useRef(false);
 
+  // Store mouse trail history
+  const historyRef = useRef<{ pos: THREE.Vector2; age: number }[]>(
+    Array.from({ length: 10 }, () => ({
+      pos: new THREE.Vector2(-10, -10),
+      age: 0,
+    }))
+  );
+
   const uniforms = useMemo(
     () => ({
       uTexture: { value: texture },
       uTime: { value: 0 },
-      uMouse: { value: new THREE.Vector2(-10, -10) },
       uRevealRadius: { value: revealRadius },
       uRevealSoftness: { value: revealSoftness },
       uPixelSize: { value: pixelSize },
@@ -174,6 +196,12 @@ function ImagePlane({
       uWaveAmplitude: { value: waveAmplitude },
       uMouseRadius: { value: mouseRadius },
       uUvScale: { value: new THREE.Vector2(1, 1) },
+      uMouseHistory: {
+        value: Array.from({ length: 10 }, () => new THREE.Vector2(-10, -10)),
+      },
+      uMouseAge: {
+        value: Array.from({ length: 10 }, () => 0.0),
+      },
     }),
     [
       texture,
@@ -184,7 +212,7 @@ function ImagePlane({
       waveFrequency,
       waveAmplitude,
       mouseRadius,
-    ],
+    ]
   );
 
   useFrame((state) => {
@@ -214,11 +242,49 @@ function ImagePlane({
         (targetActive - mouseActiveRef.current) * easingSpeed;
       material.uniforms.uMouseActive.value = mouseActiveRef.current;
 
-      if (hasEnteredRef.current) {
-        material.uniforms.uMouse.value.set(
+      // Decay age of trail points
+      const history = historyRef.current;
+      for (let i = 0; i < history.length; i++) {
+        history[i].age -= 0.02;
+        if (history[i].age < 0) history[i].age = 0;
+      }
+
+      if (hasEnteredRef.current && isMouseInCanvas) {
+        const currentPos = new THREE.Vector2(
           (pointer.x + 1) / 2,
-          (pointer.y + 1) / 2,
+          (pointer.y + 1) / 2
         );
+
+        // Find the youngest point
+        let youngest = history[0];
+        for (let i = 1; i < history.length; i++) {
+          if (history[i].age > youngest.age) {
+            youngest = history[i];
+          }
+        }
+
+        // If the mouse has moved or trail is empty, register new trail point
+        const dist = youngest.pos.distanceTo(currentPos);
+        if (dist > 0.015 || youngest.age === 0) {
+          // Find the oldest/deadest point to replace
+          let oldestIdx = 0;
+          for (let i = 1; i < history.length; i++) {
+            if (history[i].age < history[oldestIdx].age) {
+              oldestIdx = i;
+            }
+          }
+          history[oldestIdx].pos.copy(currentPos);
+          history[oldestIdx].age = 1.0;
+        }
+      }
+
+      // Sync history to shader uniforms
+      const uMouseHistory = material.uniforms.uMouseHistory.value as THREE.Vector2[];
+      const uMouseAge = material.uniforms.uMouseAge.value as number[];
+
+      for (let i = 0; i < history.length; i++) {
+        uMouseHistory[i].copy(history[i].pos);
+        uMouseAge[i] = history[i].age;
       }
     }
   });
