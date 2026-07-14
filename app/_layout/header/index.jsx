@@ -2,9 +2,9 @@
 
 import { motion } from 'framer-motion';
 import { Globe, MoveDownRight } from 'lucide-react';
-import Image from 'next/image';
 
 import { ParallaxSlider } from '@/components';
+import { RevealWaveImage } from '@/components/ui/reveal-wave-image';
 
 import { slideUp } from './variants';
 
@@ -16,14 +16,16 @@ export function Header() {
       initial='initial'
       animate='enter'
     >
-      <Image
+      <RevealWaveImage
         src='/images/vivek-hero-underwater-v3.png'
-        className='object-cover'
-        style={{ objectPosition: 'center center' }}
-        fill={true}
-        priority={true}
-        sizes='100vw'
-        alt='Vivek Pandey Personal Picture'
+        className='absolute inset-0 size-full'
+        waveSpeed={0.03}
+        waveFrequency={1.2}
+        waveAmplitude={0.05}
+        revealRadius={0.35}
+        revealSoftness={0.8}
+        pixelSize={1.5}
+        mouseRadius={0.25}
       />
 
       {/* Location Pill */}
@@ -44,7 +46,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className='relative flex h-full flex-col justify-end gap-2 md:flex-col-reverse md:justify-normal'>
+      <div className='pointer-events-none relative z-10 flex h-full flex-col justify-end gap-2 md:flex-col-reverse md:justify-normal'>
         <div className='select-none'>
           <h1 className='text-[max(9em,15vw)]'>
             <ParallaxSlider repeat={4} baseVelocity={2}>
