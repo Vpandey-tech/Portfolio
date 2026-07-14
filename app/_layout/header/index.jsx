@@ -21,7 +21,7 @@ export function Header() {
         className='absolute inset-0 size-full'
         waveSpeed={0.03}
         waveFrequency={1.2}
-        waveAmplitude={0.05}
+        waveAmplitude={0.02}
         revealRadius={0.35}
         revealSoftness={0.8}
         pixelSize={1.5}

@@ -41,7 +41,6 @@ const fragmentShader = `
   uniform float uWaveFrequency;
   uniform float uWaveAmplitude;
   uniform float uMouseRadius;
-  uniform vec2 uUvScale;
   
   uniform vec2 uMouseHistory[10];
   uniform float uMouseAge[10];
@@ -67,7 +66,7 @@ const fragmentShader = `
   }
   
   void main() {
-    vec2 uv = (vUv - 0.5) * uUvScale + 0.5;
+    vec2 uv = vUv;
     
     // Wave and Ripple Distortions
     float time = uTime;
@@ -171,7 +170,7 @@ function ImagePlane({
 }: ImagePlaneProps) {
   const texture = useTexture(src);
   const meshRef = useRef<THREE.Mesh>(null);
-  const { pointer, viewport } = useThree();
+  const { pointer } = useThree();
   const mouseActiveRef = useRef(0);
   const hasEnteredRef = useRef(false);
 
@@ -195,7 +194,6 @@ function ImagePlane({
       uWaveFrequency: { value: waveFrequency },
       uWaveAmplitude: { value: waveAmplitude },
       uMouseRadius: { value: mouseRadius },
-      uUvScale: { value: new THREE.Vector2(1, 1) },
       uMouseHistory: {
         value: Array.from({ length: 10 }, () => new THREE.Vector2(-10, -10)),
       },
@@ -215,22 +213,21 @@ function ImagePlane({
     ]
   );
 
+  const scale = useMemo<[number, number, number]>(() => {
+    // Canvas clip-space is square (-1..1)
+    if (aspectRatio > 1) {
+      // Image is wider than tall
+      return [aspectRatio, 1, 1];
+    } else {
+      // Image is taller than wide
+      return [1, 1 / aspectRatio, 1];
+    }
+  }, [aspectRatio]);
+
   useFrame((state) => {
     if (meshRef.current) {
       const material = meshRef.current.material as THREE.ShaderMaterial;
       material.uniforms.uTime.value = state.clock.elapsedTime;
-
-      // Update object-fit cover uvScale dynamically
-      const viewportRatio = viewport.width / viewport.height;
-      const imageRatio = aspectRatio;
-      let x = 1;
-      let y = 1;
-      if (viewportRatio > imageRatio) {
-        y = imageRatio / viewportRatio;
-      } else {
-        x = viewportRatio / imageRatio;
-      }
-      material.uniforms.uUvScale.value.set(x, y);
 
       if (isMouseInCanvas) {
         hasEnteredRef.current = true;
@@ -245,7 +242,7 @@ function ImagePlane({
       // Decay age of trail points
       const history = historyRef.current;
       for (let i = 0; i < history.length; i++) {
-        history[i].age -= 0.02;
+        history[i].age -= 0.012;
         if (history[i].age < 0) history[i].age = 0;
       }
 
@@ -290,8 +287,8 @@ function ImagePlane({
   });
 
   return (
-    <mesh ref={meshRef} scale={[viewport.width, viewport.height, 1]}>
-      <planeGeometry args={[1, 1]} />
+    <mesh ref={meshRef} scale={scale}>
+      <planeGeometry args={[2, 2]} />
       <shaderMaterial
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
