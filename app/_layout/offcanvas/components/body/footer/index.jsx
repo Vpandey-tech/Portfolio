@@ -11,12 +11,16 @@ export function OffcanvasFooter() {
     const id = randomId();
     return (
       <li key={id}>
-        <Link href={href} target='_blank' rel='noopener' passHref>
+        <Link href={href} target='_blank' rel='noopener noreferrer' passHref>
           <MagneticButton>{title}</MagneticButton>
         </Link>
       </li>
     );
   });
 
-  return <ul className='flex w-full justify-between gap-10'>{medias}</ul>;
+  return (
+    <ul className='flex w-full flex-wrap justify-between gap-x-10 gap-y-2'>
+      {medias}
+    </ul>
+  );
 }

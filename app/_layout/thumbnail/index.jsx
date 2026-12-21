@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 
+import { projects } from '@/data';
 import { useFollowPointer } from '@/hooks';
 
 import {
@@ -60,7 +61,8 @@ export function Thumbnail() {
           View
         </ThumbnailCursorLabel>
         <ThumbnailAction>
-          More work<sup className='text-muted-foreground'>14</sup>
+          More work
+          <sup className='text-muted-foreground'>{projects.length}</sup>
         </ThumbnailAction>
       </div>
     </section>

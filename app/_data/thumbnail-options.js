@@ -1,32 +1,22 @@
-export const thumbnailOptions = [
-  {
-    href: '/work',
-    title: 'DameChess',
-    image: '/images/damechess.png',
-  },
-  {
-    href: '/work',
-    title: 'AI Quoting',
-    image: '/images/ai-quoting.png',
-  },
-  {
-    href: '/work',
-    title: 'ACCU Bot',
-    image: '/images/accu-bot.png',
-  },
-  {
-    href: '/work',
-    title: 'DDoS Live Detect',
-    image: '/images/ddos-detect.png',
-  },
-  {
-    href: '/work',
-    title: 'Engineering Hub LMS',
-    image: '/images/engineering-hub.png',
-  },
-  {
-    href: '/work',
-    title: 'Misinfo Classifier',
-    image: '/images/misinfo-classifier.png',
-  },
+import { projects } from './projects';
+
+/** Home page "Recent work" list: client web work first, then highlights. */
+const featured = [
+  'EEMRGE',
+  'DS-Graphix',
+  'Technewity CRM',
+  'DameChess.com',
+  'ACCU Bot RAG',
+  'DDoS Live Detect',
 ];
+
+export const thumbnailOptions = featured.map(title => {
+  const p = projects.find(item => item.title === title);
+  return {
+    href: p.href,
+    title: p.title,
+    image: p.image,
+    service:
+      p.category === 'Web Development' ? 'Design & Development' : p.category,
+  };
+});

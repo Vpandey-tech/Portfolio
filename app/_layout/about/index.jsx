@@ -144,8 +144,8 @@ export function AboutExplorer() {
     >
       <motion.div className='relative -top-[15%] h-[130%] w-full' style={{ y }}>
         <Image
-          src='/images/workspace.png'
-          alt='Workspace background image'
+          src='/images/work-mosaic.webp'
+          alt='Mosaic of recent project screens'
           fill
           priority
           className='object-cover brightness-50'

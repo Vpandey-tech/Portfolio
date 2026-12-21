@@ -1,11 +1,4 @@
-import {
-  Contact,
-  Description,
-  Header,
-  Navbar,
-  Project,
-  Thumbnail,
-} from '@/layout';
+import { Contact, Description, Header, Project, Thumbnail } from '@/layout';
 
 /** @type {import('next').Metadata} */
 export const metadata = {
@@ -17,7 +10,6 @@ export const metadata = {
 export default function Home() {
   return (
     <>
-      <Navbar />
       <Header />
       <main>
         <Description />

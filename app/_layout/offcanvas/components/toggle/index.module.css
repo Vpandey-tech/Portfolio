@@ -2,7 +2,11 @@
   position: fixed;
   top: 0;
   right: 0;
-  margin: theme(margin.6);
+  margin: theme(margin.4);
+
+  @media (min-width: 640px) {
+    margin: theme(margin.6);
+  }
   z-index: theme(zIndex.40);
 }
 

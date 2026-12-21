@@ -86,7 +86,7 @@ export function Preloader({ isInitial = true, pathname = '/' }) {
 
   return (
     <MotionComponent
-      className='fixed z-50 h-screen w-screen cursor-wait bg-foreground'
+      className='fixed z-[60] h-screen w-screen cursor-wait bg-foreground'
       variants={slideUpCustom}
       initial='initial'
       animate='enter'

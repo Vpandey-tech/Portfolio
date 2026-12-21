@@ -1,0 +1,101 @@
+/**
+ * Single source of truth for every project shown on the site.
+ * Covers live in /public/images/projects (1600x1000 WebP, ~20-50 KB each).
+ */
+export const projects = [
+  {
+    title: 'EEMRGE',
+    category: 'Web Development',
+    services: 'Client website · Design & Development',
+    location: 'Client',
+    year: '2026',
+    image: '/images/projects/eemrge.webp',
+    href: 'https://eemrge.com',
+  },
+  {
+    title: 'DS-Graphix',
+    category: 'Web Development',
+    services: 'Agency website · Design & Development',
+    location: 'Client',
+    year: '2025',
+    image: '/images/projects/dsgraphix.webp',
+    href: 'https://dsgraphix.in',
+  },
+  {
+    title: 'Technewity CRM',
+    category: 'Web Development',
+    services: 'Internal CRM · Full Stack',
+    location: 'Client',
+    year: '2025',
+    image: '/images/projects/crm.webp',
+    href: 'https://crm.technewity.com',
+  },
+  {
+    title: 'DameChess.com',
+    category: 'Full Stack',
+    services: 'PERN Stack & WebSockets',
+    location: 'Mumbai, IN',
+    year: '2024',
+    image: '/images/projects/damechess.webp',
+    href: 'https://damechess.com',
+  },
+  {
+    title: 'AI Quoting Platform',
+    category: 'AI & GenAI',
+    services: 'FastAPI & LLM Pipelines',
+    location: 'Remote',
+    year: '2024-25',
+    image: '/images/projects/ai-quoting.webp',
+    href: 'https://accu-design-quoting.onrender.com/',
+  },
+  {
+    title: 'ACCU Bot RAG',
+    category: 'AI & GenAI',
+    services: 'LangChain & Vector Stores',
+    location: 'Remote',
+    year: '2024-25',
+    image: '/images/projects/accu-bot.webp',
+    href: 'https://chat.accudesign.in',
+  },
+  {
+    title: 'DDoS Live Detect',
+    category: 'Machine Learning',
+    services: 'Ensemble ML & Streamlit',
+    location: 'Mumbai, IN',
+    year: '2025',
+    image: '/images/projects/ddos-detect.webp',
+    href: 'https://huggingface.co/spaces/sanketDamre/DDOS-ATTACK-PREVENTION',
+  },
+  {
+    title: 'Engineering Hub LMS',
+    category: 'Full Stack',
+    services: 'MERN Stack & WebRTC',
+    location: 'Mumbai, IN',
+    year: '2024',
+    image: '/images/projects/engineering-hub.webp',
+    href: 'https://www.youtube.com/watch?v=zziJyVeCPno&t=3s',
+  },
+  {
+    title: 'Misinfo Classifier',
+    category: 'AI & GenAI',
+    services: 'NLP & Chrome Extension',
+    location: 'Mumbai Hacks',
+    year: '2024',
+    image: '/images/projects/misinfo-classifier.webp',
+    href: 'https://github.com/Vpandey-tech/HUbGuard',
+  },
+  {
+    title: 'Gesture Control System',
+    category: 'Machine Learning',
+    services: 'OpenCV & MediaPipe',
+    location: 'MSME Winner',
+    year: '2024',
+    image: '/images/projects/gesture-control.webp',
+    href: 'https://www.youtube.com/watch?v=xkvCu0HUFfQ',
+  },
+];
+
+export const projectCategories = [
+  'All',
+  ...Array.from(new Set(projects.map(p => p.category))),
+];

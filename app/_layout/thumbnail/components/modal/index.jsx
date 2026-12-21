@@ -7,7 +7,6 @@ import Image from 'next/image';
 
 import { Center } from '@/components';
 import { thumbnailOptions } from '@/data';
-import { randomId } from '@/utils';
 
 const MotionComponent = motion(Center);
 
@@ -18,16 +17,18 @@ export const ThumbnailModal = forwardRef(
    */
   function ThumbnailModal({ variants, active, index, ...props }, ref) {
     const items = thumbnailOptions.map(({ title, image }) => {
-      const id = randomId();
       return (
-        <Center key={id} className='size-full'>
-          <Image
-            src={image}
-            width={320}
-            height={320}
-            alt={`${title} thumbnail image`}
-            className='object-cover'
-          />
+        <Center key={title} className='size-full'>
+          <div className='relative size-full'>
+            <Image
+              src={image}
+              fill
+              sizes='400px'
+              loading='eager'
+              alt={`${title} preview`}
+              className='object-cover'
+            />
+          </div>
         </Center>
       );
     });
@@ -35,7 +36,7 @@ export const ThumbnailModal = forwardRef(
     return (
       <MotionComponent
         ref={ref}
-        className='pointer-events-none fixed left-1/2 top-1/2 size-80 overflow-hidden rounded bg-secondary-foreground'
+        className='pointer-events-none fixed left-1/2 top-1/2 z-40 h-[250px] w-[400px] overflow-hidden rounded bg-secondary-foreground max-lg:hidden'
         variants={variants}
         initial='initial'
         animate={active ? 'enter' : 'closed'}

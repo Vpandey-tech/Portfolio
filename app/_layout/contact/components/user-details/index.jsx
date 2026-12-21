@@ -20,9 +20,9 @@ export function UserDetails({ transformX }) {
         <div className='flex items-center gap-8'>
           <ImageWrapper>
             <Image
-              src='/images/vivek-hero.jpg'
+              src='/images/vivek-avatar-v3.webp'
               className='rounded-full object-cover'
-              style={{ objectPosition: '50% 15%' }}
+              style={{ objectPosition: '50% 40%' }}
               fill={true}
               alt='Vivek Pandey Profile Picture'
             />

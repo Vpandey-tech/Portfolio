@@ -1,46 +1,23 @@
+import { projects } from './projects';
+
+const toSlide = ({ image }) => ({ type: 'image', source: image });
+
+const byTitle = titles =>
+  titles.map(t => projects.find(p => p.title === t)).map(toSlide);
+
 export const projectOptions = {
-  first: [
-    {
-      type: 'image',
-      source: '/images/damechess.png',
-    },
-    {
-      type: 'image',
-      source: '/images/ai-quoting.png',
-    },
-    {
-      type: 'image',
-      source: '/images/accu-bot.png',
-    },
-    {
-      type: 'image',
-      source: '/images/gesture-control.png',
-    },
-    {
-      type: 'image',
-      source: '/images/engineering-hub.png',
-    },
-  ],
-  second: [
-    {
-      type: 'image',
-      source: '/images/engineering-hub.png',
-    },
-    {
-      type: 'image',
-      source: '/images/damechess.png',
-    },
-    {
-      type: 'image',
-      source: '/images/misinfo-classifier.png',
-    },
-    {
-      type: 'image',
-      source: '/images/ddos-detect.png',
-    },
-    {
-      type: 'image',
-      source: '/images/gesture-control.png',
-    },
-  ],
+  first: byTitle([
+    'EEMRGE',
+    'DameChess.com',
+    'DS-Graphix',
+    'AI Quoting Platform',
+    'Engineering Hub LMS',
+  ]),
+  second: byTitle([
+    'Technewity CRM',
+    'DDoS Live Detect',
+    'ACCU Bot RAG',
+    'Misinfo Classifier',
+    'Gesture Control System',
+  ]),
 };

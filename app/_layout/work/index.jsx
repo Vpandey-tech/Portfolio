@@ -8,8 +8,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Center, ParallaxReveal } from '@/components';
+import { projectCategories, projects } from '@/data';
 import { useFollowPointer } from '@/hooks';
-import { randomId } from '@/utils';
 
 // Framer motion animation configs
 const scaleUp = {
@@ -34,71 +34,7 @@ const fadeTransition = {
   exit: { opacity: 0, transition: { duration: 0.3 } },
 };
 
-const allProjects = [
-  {
-    title: 'DameChess.com',
-    category: 'Full Stack',
-    services: 'PERN Stack & WebSockets',
-    location: 'Mumbai, IN',
-    year: '2024',
-    image: '/images/damechess.png',
-    href: 'https://damechess.com',
-  },
-  {
-    title: 'AI Quoting Platform',
-    category: 'AI & GenAI',
-    services: 'FastAPI & LLM Pipelines',
-    location: 'Remote',
-    year: '2024-25',
-    image: '/images/ai-quoting.png',
-    href: 'https://accu-design-quoting.onrender.com/',
-  },
-  {
-    title: 'ACCU Bot RAG',
-    category: 'AI & GenAI',
-    services: 'LangChain & Vector Stores',
-    location: 'Remote',
-    year: '2024-25',
-    image: '/images/accu-bot.png',
-    href: 'https://chat.accudesign.in',
-  },
-  {
-    title: 'DDoS Live Detect',
-    category: 'Machine Learning',
-    services: 'Ensemble ML & Streamlit',
-    location: 'Mumbai, IN',
-    year: '2025',
-    image: '/images/ddos-detect.png',
-    href: 'https://huggingface.co/spaces/sanketDamre/DDOS-ATTACK-PREVENTION',
-  },
-  {
-    title: 'Engineering Hub LMS',
-    category: 'Full Stack',
-    services: 'MERN Stack & WebRTC',
-    location: 'Mumbai, IN',
-    year: '2024',
-    image: '/images/engineering-hub.png',
-    href: 'https://www.youtube.com/watch?v=zziJyVeCPno&t=3s',
-  },
-  {
-    title: 'Misinfo Classifier',
-    category: 'AI & GenAI',
-    services: 'NLP & Chrome Extension',
-    location: 'Mumbai Hacks',
-    year: '2024',
-    image: '/images/misinfo-classifier.png',
-    href: 'https://github.com/Vpandey-tech/HUbGuard',
-  },
-  {
-    title: 'Gesture Control System',
-    category: 'Machine Learning',
-    services: 'OpenCV & MediaPipe',
-    location: 'MSME Winner',
-    year: '2024',
-    image: '/images/gesture-control.png',
-    href: 'https://www.youtube.com/watch?v=xkvCu0HUFfQ',
-  },
-];
+const allProjects = projects;
 
 export function Work() {
   const [filter, setFilter] = useState('All');
@@ -119,7 +55,7 @@ export function Work() {
     label: labelRef,
   });
 
-  const categories = ['All', 'Full Stack', 'AI & GenAI', 'Machine Learning'];
+  const categories = projectCategories;
 
   const filteredProjects = allProjects.filter(
     p => filter === 'All' || p.category === filter,
@@ -227,6 +163,15 @@ export function Work() {
                     rel='noopener noreferrer'
                     className='grid grid-cols-1 items-center gap-2 md:grid-cols-12 md:gap-4'
                   >
+                    <div className='relative mb-3 aspect-[16/10] w-full overflow-hidden rounded bg-secondary md:col-span-12 lg:hidden'>
+                      <Image
+                        src={p.image}
+                        alt={`${p.title} preview`}
+                        fill
+                        sizes='(min-width: 768px) 90vw, 100vw'
+                        className='object-cover'
+                      />
+                    </div>
                     <h3 className='col-span-4 text-2xl font-light text-foreground md:text-4xl'>
                       {p.title}
                     </h3>
@@ -250,7 +195,7 @@ export function Work() {
               variants={scaleUp}
               initial='initial'
               animate={active ? 'enter' : 'closed'}
-              className='pointer-events-none fixed left-0 top-0 z-40 h-64 w-80 overflow-hidden rounded bg-secondary-foreground'
+              className='pointer-events-none fixed left-0 top-0 z-40 h-[250px] w-[400px] overflow-hidden rounded bg-secondary-foreground max-lg:hidden'
             >
               <div
                 className='relative size-full'
@@ -261,13 +206,16 @@ export function Work() {
               >
                 {filteredProjects.map(p => (
                   <Center key={p.title} className='size-full'>
-                    <Image
-                      src={p.image}
-                      width={320}
-                      height={240}
-                      className='size-full object-cover'
-                      alt={`${p.title} preview`}
-                    />
+                    <div className='relative size-full'>
+                      <Image
+                        src={p.image}
+                        fill
+                        sizes='400px'
+                        loading='eager'
+                        className='object-cover'
+                        alt={`${p.title} preview`}
+                      />
+                    </div>
                   </Center>
                 ))}
               </div>
@@ -292,10 +240,11 @@ export function Work() {
                 onPointerEnter={() => handlePointerEnter(idx)}
                 onPointerLeave={() => handlePointerLeave(idx)}
               >
-                <div className='relative aspect-[4/3] w-full overflow-hidden rounded bg-secondary-foreground'>
+                <div className='relative aspect-[16/10] w-full overflow-hidden rounded bg-secondary-foreground'>
                   <Image
                     src={p.image}
                     fill
+                    sizes='(min-width: 768px) 50vw, 100vw'
                     className='object-cover transition-transform duration-500 ease-out group-hover:scale-105'
                     alt={`${p.title} thumbnail`}
                   />

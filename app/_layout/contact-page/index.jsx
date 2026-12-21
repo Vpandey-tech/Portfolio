@@ -216,11 +216,11 @@ export function ContactPage() {
           {/* Small circular profile image */}
           <div className='relative size-28 overflow-hidden rounded-full border border-solid border-muted-foreground/20'>
             <Image
-              src='/images/vivek-hero.jpg'
+              src='/images/vivek-avatar-v3.webp'
               alt='Vivek profile headshot'
               fill
               className='object-cover'
-              style={{ objectPosition: '50% 15%' }}
+              style={{ objectPosition: '50% 40%' }}
             />
           </div>
 

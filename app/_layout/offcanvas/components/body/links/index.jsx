@@ -35,7 +35,7 @@ export function OffcanvasLinks() {
         >
           <Dot size={36} />
         </motion.div>
-        <Link href={href} className='text-6xl capitalize'>
+        <Link href={href} className='text-5xl capitalize sm:text-6xl'>
           {title}
         </Link>
       </motion.li>
@@ -43,7 +43,7 @@ export function OffcanvasLinks() {
   });
 
   return (
-    <div className='mt-20 flex flex-col gap-3'>
+    <div className='mt-10 flex flex-col gap-3 sm:mt-20'>
       <div className='mb-10 border-b border-solid'>
         <h5 className='text-xs uppercase text-secondary-foreground'>
           Navigation

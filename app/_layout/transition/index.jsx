@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,6 +8,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from '@/hooks';
 
 import { Preloader } from './preloader';
+
+/** Lets pages time their entrance to the end of the preloader curtain. */
+export const TransitionContext = createContext({ isLoading: false });
 
 /** @param {import('react').PropsWithChildren<unknown>} */
 export function Transition({ children }) {
@@ -88,14 +91,18 @@ export function Transition({ children }) {
     }
   }, []);
 
+  const contextValue = useMemo(() => ({ isLoading }), [isLoading]);
+
   return (
-    <div className='overflow-hidden'>
-      <AnimatePresence mode='wait'>
-        {isLoading ? (
-          <Preloader isInitial={isInitialRef.current} pathname={targetPath} />
-        ) : null}
-      </AnimatePresence>
-      {displayChildren}
-    </div>
+    <TransitionContext.Provider value={contextValue}>
+      <div className='overflow-hidden'>
+        <AnimatePresence mode='wait'>
+          {isLoading ? (
+            <Preloader isInitial={isInitialRef.current} pathname={targetPath} />
+          ) : null}
+        </AnimatePresence>
+        {displayChildren}
+      </div>
+    </TransitionContext.Provider>
   );
 }
